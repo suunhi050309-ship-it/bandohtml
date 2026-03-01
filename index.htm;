@@ -1,0 +1,334 @@
+làm sao đưa mã code này lên web để mn theo dõi                                    <!doctype html>
+<html>
+ <head>
+  <meta charset="utf-8">
+  <title>Bản đồ cải cách Việt Nam</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+  <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f5f5f5;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+}
+
+.control-panel {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 1000;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  padding: 0;
+  min-width: 320px;
+  max-width: 450px;
+  font-size: 14px;
+}
+
+.panel-header {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  color: white;
+  padding: 16px;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.panel-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.toggle-icon {
+  font-size: 20px;
+  transition: transform 0.3s ease;
+}
+
+.panel-content {
+  padding: 16px;
+  display: none;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.panel-content.active {
+  display: block;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 600px; }
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 8px 14px;
+  border: 2px solid #ddd;
+  background: white;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  border-color: #1976d2;
+  color: #1976d2;
+}
+
+.filter-btn.active {
+  background: #1976d2;
+  color: white;
+  border-color: #1976d2;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 12px;
+}
+
+th, td {
+  border: 1px solid #e0e0e0;
+  padding: 10px;
+  text-align: left;
+  font-size: 13px;
+}
+
+th {
+  background: #f5f5f5;
+  font-weight: 600;
+  color: #333;
+}
+
+tr:hover {
+  background: #fafafa;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.detail-box {
+  background: #f9f9f9;
+  border-left: 4px solid #1976d2;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.detail-box strong {
+  color: #1976d2;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.leaflet-popup-content {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 13px;
+}
+
+.leaflet-popup-content b {
+  color: #1976d2;
+  display: block;
+  margin-bottom: 6px;
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="map"></div>
+  <div class="control-panel">
+   <div class="panel-header" onclick="togglePanel()">
+    <h3>📊 Cải cách Việt Nam</h3><span class="toggle-icon">▼</span>
+   </div>
+   <div class="panel-content" id="panelContent">
+    <div class="filter-buttons">
+     <button class="filter-btn active" onclick="filterByPeriod('all')">Tất cả</button> <button class="filter-btn" onclick="filterByPeriod('hoqly')">Hồ Quý Ly</button> <button class="filter-btn" onclick="filterByPeriod('lethanh')">Lê Thánh Tông</button> <button class="filter-btn" onclick="filterByPeriod('minhmang')">Minh Mạng</button>
+    </div>
+    <table>
+     <tbody>
+      <tr>
+       <th>Nhân vật</th>
+       <th>Thời kỳ</th>
+       <th>Kết quả</th>
+      </tr>
+      <tr>
+       <td><strong style="color: #e53935;">Hồ Quý Ly</strong></td>
+       <td>1397–1407</td>
+       <td>Thất bại</td>
+      </tr>
+      <tr>
+       <td><strong style="color: #43a047;">Lê Thánh Tông</strong></td>
+       <td>1460–1497</td>
+       <td>Thành công nhất</td>
+      </tr>
+      <tr>
+       <td><strong style="color: #1e88e5;">Minh Mạng</strong></td>
+       <td>1820–1841</td>
+       <td>Củng cố nhà nước</td>
+      </tr>
+     </tbody>
+    </table>
+    <div class="legend">
+     <div class="legend-item">
+      <div class="legend-color" style="background: #e53935;"></div><span>Hồ Quý Ly</span>
+     </div>
+     <div class="legend-item">
+      <div class="legend-color" style="background: #43a047;"></div><span>Lê Thánh Tông</span>
+     </div>
+     <div class="legend-item">
+      <div class="legend-color" style="background: #1e88e5;"></div><span>Minh Mạng</span>
+     </div>
+     <div class="legend-item">
+      <div class="legend-color" style="background: #fbc02d;"></div><span>Quần đảo</span>
+     </div>
+    </div>
+    <div class="detail-box" id="detailBox">
+     <strong>ℹ️ Thông tin</strong> Nhấp vào các điểm trên bản đồ để xem chi tiết cải cách.
+    </div>
+   </div>
+  </div>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+var map = L.map('map').setView([16.2, 107.8], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18,
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+// Dữ liệu marker
+var markers = [
+  {
+    coords: [20.078, 105.604],
+    period: 'hoqly',
+    color: '#e53935',
+    title: 'Hồ Quý Ly (1336–1407)',
+    content: '<b>🔴 Hồ Quý Ly (1336–1407)</b><br><strong>Thời kỳ:</strong> 1397–1407<br><br><strong>Hoàn cảnh:</strong> Nhà Trần suy yếu, kinh tế khủng hoảng<br><br><strong>Nội dung cải cách:</strong><br><strong>Chính trị:</strong> Cải tổ bộ máy nhà nước, giảm quyền quý tộc, đổi quốc hiệu thành Đại Ngu<br><strong>Kinh tế:</strong> Ban hành tiền giấy Thông bảo, hạn điền, hạn nô<br><strong>Quân sự:</strong> Chế tạo súng thần cơ, xây dựng Thành nhà Hồ<br><strong>Văn hóa:</strong> Đề cao chữ Nôm, cải cách thi cử<br><br><strong>Kết quả:</strong> Thất bại trước quân Minh (1407)'
+  },
+  {
+    coords: [21.028, 105.834],
+    period: 'lethanh',
+    color: '#43a047',
+    title: 'Lê Thánh Tông (1442–1497)',
+    content: '<b>🟢 Lê Thánh Tông (1442–1497)</b><br><strong>Thời kỳ:</strong> 1460–1497<br><br><strong>Hoàn cảnh:</strong> Nhà Lê sơ được thành lập, cần tập quyền<br><br><strong>Nội dung cải cách:</strong><br><strong>Chính trị:</strong> Tổ chức bộ máy chặt chẽ, vua nắm tối cao quyền, chia 13 đạo thừa tuyên<br><strong>Pháp luật:</strong> Ban hành Bộ Luật Hồng Đức (Quốc triều hình luật)<br><strong>Kinh tế:</strong> Chú trọng nông nghiệp, bảo vệ ruộng đất công<br><strong>Quân sự:</strong> Xây dựng quân đội mạnh, mở rộng lãnh thổ<br><strong>Văn hóa:</strong> Phát triển Nho giáo, mở rộng thi cử<br><br><strong>Kết quả:</strong> Thành công nhất, đưa Đại Việt đạt đỉnh cao thịnh trị'
+  },
+  {
+    coords: [16.4637, 107.5909],
+    period: 'minhmang',
+    color: '#1e88e5',
+    title: 'Minh Mạng (1791–1841)',
+    content: '<b>🔵 Minh Mạng (1791–1841)</b><br><strong>Thời kỳ:</strong> 1820–1841<br><br><strong>Hoàn cảnh:</strong> Nhà Nguyễn vừa thành lập, cần tập quyền trung ương<br><br><strong>Nội dung cải cách:</strong><br><strong>Chính trị:</strong> Bãi bỏ cấp trấn, chia thành tỉnh (1831–1832), hoàn thiện Lục bộ<br><strong>Pháp luật:</strong> Áp dụng Hoàng Việt luật lệ<br><strong>Kinh tế:</strong> Khuyến khích khai hoang, phát triển nông nghiệp<br><strong>Quân sự:</strong> Căng cố quân đội, tăng cường phòng thủ biên giới<br><strong>Văn hóa:</strong> Đề cao Nho giáo, hạn chế Thiên Chúa giáo<br><br><strong>Kết quả:</strong> Hoàn thiện bộ máy nhà nước, ổn định nhưng bảo thủ'
+  },
+  {
+    coords: [16.5, 112.0],
+    period: 'island',
+    color: '#fbc02d',
+    title: 'Quần đảo Hoàng Sa',
+    content: '<b>Quần đảo Hoàng Sa</b><br>Thuộc Việt Nam<br><br>Vị trí chiến lược quan trọng ở biển Đông'
+  },
+  {
+    coords: [9.5, 114.0],
+    period: 'island',
+    color: '#fbc02d',
+    title: 'Quần đảo Trường Sa',
+    content: '<b>Quần đảo Trường Sa</b><br>Thuộc Việt Nam<br><br>Vị trí chiến lược quan trọng ở biển Đông'
+  }
+];
+
+var markerObjects = [];
+
+// Tạo marker
+markers.forEach(function(m) {
+  var customIcon = L.divIcon({
+    html: '<div style="background: ' + m.color + '; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3); color: white; font-weight: bold; font-size: 16px;">' + (m.period === 'island' ? '🏝️' : '📍') + '</div>',
+    iconSize: [38, 38],
+    className: 'custom-marker'
+  });
+
+  var marker = L.marker(m.coords, { icon: customIcon }).addTo(map);
+  marker.bindPopup(m.content, { maxWidth: 300 });
+  marker.period = m.period;
+  
+  markerObjects.push(marker);
+});
+
+// Filter
+function filterByPeriod(period) {
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+
+  markerObjects.forEach(function(marker) {
+    if (period === 'all' || marker.period === period) {
+      marker.setOpacity(1);
+    } else {
+      marker.setOpacity(0.3);
+    }
+  });
+}
+
+// Toggle panel
+function togglePanel() {
+  var content = document.getElementById('panelContent');
+  var icon = document.querySelector('.toggle-icon');
+  content.classList.toggle('active');
+  icon.style.transform = content.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0)';
+}
+
+// Mở panel khi load
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('panelContent').classList.add('active');
+  document.querySelector('.toggle-icon').style.transform = 'rotate(180deg)';
+});
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d5919bff3c10425',t:'MTc3MjM3Nzk1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>                             
